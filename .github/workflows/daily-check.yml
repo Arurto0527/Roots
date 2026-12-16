@@ -1,0 +1,24 @@
+# 毎日 深夜4時（日本時間）に公開中のアプリを開いて、ちゃんと動くか確かめる。
+# 失敗したときは GitHub から自動でメールが届く。
+name: 毎日の動作チェック
+
+on:
+  schedule:
+    - cron: "0 19 * * *"   # 19:00 UTC = 日本時間 4:00
+  workflow_dispatch:        # Actions の画面から手動でも実行できる
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ブラウザを準備
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: アプリを開いて確認
+        run: node .github/scripts/daily-check.js
